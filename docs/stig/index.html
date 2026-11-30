@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://api.anthropic.com; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>DISA Kubernetes STIG: what kube-noob&#x27;s rules judge, and what no manifest can show · kube-noob</title>
+<meta name="description" content="Benchmark: Kubernetes Security Technical Implementation Guide , Version 2, Release 6 , published 2026-02-12, 92 rules (18 CAT I, 74 CAT II, 0 CAT III)…">
+<link rel="canonical" href="https://kube-noob.com/docs/stig/">
+<meta property="og:title" content="DISA Kubernetes STIG: what kube-noob&#x27;s rules judge, and what no manifest can show · kube-noob">
+<meta property="og:description" content="Benchmark: Kubernetes Security Technical Implementation Guide , Version 2, Release 6 , published 2026-02-12, 92 rules (18 CAT I, 74 CAT II, 0 CAT III)…">
+<meta property="og:image" content="https://kube-noob.com/brand/social-preview.png">
+<meta property="og:url" content="https://kube-noob.com/docs/stig/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/brand/kube-noob-icon.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/kube-noob-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/brand/kube-noob-256.png">
+<link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<script type="module" src="/assets/site.js"></script>
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="top-inner">
+  <a class="logo" href="/"><img src="/brand/kube-noob-icon.svg" alt="" width="30" height="30"><span>kube-noob</span></a>
+  <button class="icon-btn menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
+  <nav class="main" id="main-nav" aria-label="Main"><a href="/start/">Start</a><a href="/journey/">See it run</a><a href="/playground/">Playground</a><a href="/learn/mechanisms/">Learn</a><a href="/ask/">Bring your own AI</a><a href="/docs/overview/">Docs</a><a href="/reference/mcp/">Reference</a><a href="/videos/">Videos</a>
+    <div class="search"><input id="site-search" type="search" placeholder="Search docs" aria-label="Search the site"
+      autocomplete="off"><div class="search-results" id="search-results" role="listbox"></div></div>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour theme">Theme</button>
+    <a href="https://github.com/kube-noob/kube-noob" rel="noopener">GitHub</a>
+  </nav>
+</div></header>
+<main id="content">
+<div class="doc-layout"><nav class="doc-nav" aria-label="Documentation"><h4>Start</h4><a href="/docs/overview/">Overview</a><a href="/docs/install/">Install kube-noob</a><a href="/docs/use-cases/">Use cases</a><a href="/docs/learning/">Learning with kube-noob</a><h4>Run it</h4><a href="/docs/openshift/">Run kube-noob on OpenShift and ROSA</a><a href="/docs/operations/">Operations: weekly risk review and releases</a><a href="/docs/helm-chart/">kube-noob Helm chart</a><a href="/docs/claude-plugin/">kube-noob plugin</a><h4>Trust</h4><a href="/docs/architecture/">Architecture</a><a href="/docs/privacy/">Privacy</a><a href="/docs/security/">Security Policy</a><a href="/docs/compliance/">Compliance: FedRAMP High and NIST SP 800-53</a><a href="/docs/guidance/">Guidance traceability</a><a href="/docs/release-readiness/">Release readiness: kube-noob 0.1.0</a><a href="/docs/third-party-notices/">Third-party notices and attribution</a><h4>Project</h4><a href="/docs/roadmap/">Roadmap: the ground truth for Kubernetes and OpenShift operations</a><a href="/docs/changelog/">Changelog</a><a href="/docs/demos/">Demo recordings</a><a href="/docs/training/">Corpus, training and the reward</a><a href="/docs/openshift-catalog/">Getting kube-noob into OpenShift&#x27;s catalogs</a><a href="/docs/contributing/">Contributing</a><a href="/docs/roadmap-0-2/">kube-noob 0.2.0: scope and acceptance criteria</a><h4>More</h4><a href="/docs/editions/">Editions: what is free and what an enterprise edition could hold</a><a href="/docs/fedramp-ksi/">FedRAMP 20x Key Security Indicators: what kube-noob&#x27;s findings are evidence for</a><a href="/docs/ideation-review/">External ideation, reviewed</a><a href="/docs/limits/">What kube-noob cannot tell you</a><a href="/docs/open-questions/">Open questions, for an external reviewer</a><a href="/docs/openshift-release/">Shipping kube-noob through Red Hat&#x27;s distribution channels</a><a href="/docs/permissions/">What kube-noob reads from a cluster, and what the chart grants</a><a href="/docs/red-team-playbook/">Red-teaming a change, and ranking what comes out</a><a href="/docs/report-ir/">The report needs a coverage ledger, and the renderers should project it</a><a href="/docs/review-classes/">Defect classes the adversarial reviews keep finding</a><a href="/docs/safety-contract/">Safety contract</a><a href="/docs/scorecard/">Scorecard</a><a href="/docs/stig/" aria-current="page">DISA Kubernetes STIG: what kube-noob&#x27;s rules judge, and what no manifest can show</a><h4>Reference</h4><a href="/reference/mcp/">MCP tools</a><a href="/reference/cli/">CLI</a><a href="/reference/rules/">Audit rules</a><a href="/reference/playbooks/">Playbooks</a><a href="/reference/knowledge/">Knowledge base</a><a href="/reference/known-issues/">Known issues index</a><a href="/reference/helm-values/">Helm values</a></nav><article class="prose"><h1 id="disa-kubernetes-stig-what-kube-noobs-rules-judge-and-what-no-manifest-can-show">DISA Kubernetes STIG: what kube-noob's rules judge, and what no manifest can show</h1>
+<p>Benchmark: <strong>Kubernetes Security Technical Implementation Guide</strong>, <strong>Version 2, Release 6</strong>, published 2026-02-12, <strong>92 rules</strong> (18 CAT I, 74 CAT II, 0 CAT III). NIST's National Checklist Program lists it at <a href="https://ncp.nist.gov/checklist/revision/6655">ncp.nist.gov/checklist/revision/6655</a>.</p>
+<p><strong>This page is not a STIG assessment and not an ATO artifact.</strong> It says which of DISA's checks a kube-noob rule reads, and nothing about any cluster. kube-noob reads the manifests it is given; a STIG is assessed against a running system by a person who signs for the result. A finding from a mapped rule is evidence an assessor can use, and a clean run of a mapped rule is not a <code>Not a Finding</code>. Every row marked <code>not determinable from manifests</code> needs cluster or node evidence, which the row names, and kube-noob has no opinion on it at all. Nothing here is a statement by or on behalf of DISA.</p>
+<p><strong>A managed control plane has no static pod manifest to give.</strong> On EKS, AKS, GKE and ROSA with hosted control planes the API server, controller manager, scheduler and etcd run outside the cluster, so every row that reads a control plane static pod manifest is not determinable there, whatever its status says below: the status describes the rule, and the rule has nothing to read. KN-S038 and KN-S039 decline when no kube-apiserver or etcd container is in the input, and a declined rule is never counted as clean. The same holds for an application bundle audited on its own. On OpenShift, where operators write the control plane's arguments, KN-S038 declines a kube-apiserver manifest with that reason, and this STIG is not the one that applies.</p>
+<h2 id="where-the-rule-list-came-from">Where the rule list came from</h2>
+<p>The authoritative source is DISA's XCCDF. Neither ncp.nist.gov nor public.cyber.mil could be read when the list was pinned (2026-11-28), so the ids, rule ids, severities and titles were parsed from MITRE SAF's two InSpec profiles for this release, which carry DISA's metadata as tags: <a href="https://github.com/mitre/k8s-cluster-stig-baseline/tree/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls">cluster</a> and <a href="https://github.com/mitre/k8s-node-stig-baseline/tree/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls">node</a>. The sha256 over the control files parsed is <code>b2524d154e5a3f9aa017248d5274b4bbc5d72d1b59bc3044464885dd4301f5c1</code>. Every id, rule id and severity was then compared with <a href="https://cyber.trackr.live/api/stig/Kubernetes/2/6">https://cyber.trackr.live/api/stig/Kubernetes/2/6</a> and <a href="https://www.stigviewer.com/stigs/kubernetes">https://www.stigviewer.com/stigs/kubernetes</a>, which agreed on all 92. The pinned list is <code>src/kube_noob/data/stig/kubernetes-stig.yaml</code>; its sha256 is <code>e1658a307e225ca8b1e0c153bdba0ed3d3ed0407dd583162c07700fe312f6e7d</code>, recomputed by <code>scripts/stig_crosswalk.py --check</code> and <code>tests/test_stig_crosswalk.py</code>. It carries DISA's rule titles and one line per check in kube-noob's own words; DISA's check, fix and discussion text is not reproduced here. Read the rule itself before you rely on a row.</p>
+<h2 id="counts">Counts</h2>
+<p>No status on this page is a pass. <code>covered</code> says a rule reads what the check reads; whether a cluster meets the check is a different question, answered by running the rule on that cluster's manifests and then by an assessor.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>CAT I</th>
+<th>CAT II</th>
+<th>CAT III</th>
+<th>All</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>covered</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>partly</td>
+<td>1</td>
+<td>6</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>not determinable from manifests</td>
+<td>5</td>
+<td>35</td>
+<td>0</td>
+<td>40</td>
+</tr>
+<tr>
+<td>not covered</td>
+<td>11</td>
+<td>32</td>
+<td>0</td>
+<td>43</td>
+</tr>
+<tr>
+<td><strong>All</strong></td>
+<td>18</td>
+<td>74</td>
+<td>0</td>
+<td>92</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>covered</code>: a kube-noob rule judges this check from a manifest. The row says how, and where the rule is stricter.</li>
+<li><code>partly</code>: a rule judges part of the check. The row names the part it does not judge.</li>
+<li><code>not determinable from manifests</code>: the check reads something no manifest holds. The row names the evidence it needs.</li>
+<li><code>not covered</code>: a manifest could decide it, and no kube-noob rule reads it yet. These rows are the rule backlog.</li>
+</ul>
+<p>9 of the 92 rules have a kube-noob rule behind them, through 7 rules: <code>KN-S011</code>, <code>KN-S013</code>, <code>KN-S015</code>, <code>KN-S017</code>, <code>KN-S026</code>, <code>KN-S038</code>, <code>KN-S039</code>.</p>
+<p>What each check reads decides most of this, so here it is by source:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The check reads</th>
+<th>Rules</th>
+<th>covered</th>
+<th>partly</th>
+<th>not determinable from manifests</th>
+<th>not covered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>control plane static pod manifest</td>
+<td>43</td>
+<td>2</td>
+<td>4</td>
+<td>0</td>
+<td>37</td>
+</tr>
+<tr>
+<td>kubelet process and configuration file</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr>
+<td>file ownership and mode on a node</td>
+<td>22</td>
+<td>0</td>
+<td>0</td>
+<td>22</td>
+<td>0</td>
+</tr>
+<tr>
+<td>node or cluster state</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>objects in the cluster</td>
+<td>9</td>
+<td>0</td>
+<td>3</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>PPSM list and system documentation</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-18-cat-i-rules">The 18 CAT I rules</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Title</th>
+<th>Status</th>
+<th>kube-noob rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V-242381</td>
+<td>The Kubernetes Controller Manager must create unique service accounts for each work payload.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-242383</td>
+<td>User-managed resources must be created in dedicated namespaces.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-242387</td>
+<td>The Kubernetes Kubelet must have the "readOnlyPort" flag disabled.</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-242390</td>
+<td>The Kubernetes API server must have anonymous authentication disabled.</td>
+<td>covered</td>
+<td><code>KN-S038</code></td>
+</tr>
+<tr>
+<td>V-242391</td>
+<td>The Kubernetes Kubelet must have anonymous authentication disabled.</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-242392</td>
+<td>The Kubernetes kubelet must enable explicit authorization.</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-242397</td>
+<td>The Kubernetes kubelet static PodPath must not enable static pods.</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-242415</td>
+<td>Secrets in Kubernetes must not be stored as environment variables.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-242434</td>
+<td>Kubernetes Kubelet must enable kernel protection.</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-242436</td>
+<td>The Kubernetes API server must have the ValidatingAdmissionWebhook enabled.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-242437</td>
+<td>Kubernetes must have a pod security policy set.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-245542</td>
+<td>Kubernetes API Server must disable basic authentication to protect information in transit.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-245543</td>
+<td>Kubernetes API Server must disable token authentication to protect information in transit.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-245544</td>
+<td>Kubernetes endpoints must use approved organizational certificate and key pair to protect information in transit.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-254800</td>
+<td>Kubernetes must have a Pod Security Admission control file configured.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-254801</td>
+<td>Kubernetes must enable PodSecurity admission controller on static pods and Kubelets.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-274882</td>
+<td>Kubernetes Secrets must be encrypted at rest.</td>
+<td>not covered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>V-274883</td>
+<td>Sensitive information must be stored using Kubernetes Secrets or an external Secret store provider.</td>
+<td>partly</td>
+<td><code>KN-S013</code>, <code>KN-S026</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-9-rules-a-kube-noob-rule-judges">The 9 rules a kube-noob rule judges</h2>
+<p>Each of these is run on a fixture by <code>tests/test_stig_crosswalk.py</code>: the manifest the rule reports, the one it does not, and for a <code>partly</code> row the manifest that is a finding to DISA and clean to kube-noob.</p>
+<h3 id="v-242379-the-kubernetes-etcd-must-use-tls-to-protect-the-confidentiality-of-sensitive-data-during-electronic-dissemination-cat-ii-partly">V-242379 — The Kubernetes etcd must use TLS to protect the confidentiality of sensitive data during electronic dissemination. (CAT II, partly)</h3>
+<ul>
+<li><strong>The check:</strong> The etcd static pod manifest: a finding when <code>--auto-tls</code> is absent or true.</li>
+<li><strong>Judged:</strong> <code>--auto-tls=true</code> with no <code>--cert-file</code> or <code>--key-file</code>, on an etcd whose client side listens with TLS on a network address: etcd then serves a self-signed certificate and accepts any client.</li>
+<li><strong>Not judged:</strong> An absent <code>--auto-tls</code> (etcd's default is false, and KN-S039 reads the default as off, where this check wants the flag written), <code>--auto-tls=true</code> beside a certificate pair (etcd ignores the switch, the check does not), and an etcd that listens on loopback only.</li>
+<li><strong>Rules:</strong> <code>KN-S039</code> (etcd serves clients or peers in plaintext, or without client certificates)</li>
+</ul>
+<h3 id="v-242380-the-kubernetes-etcd-must-use-tls-to-protect-the-confidentiality-of-sensitive-data-during-electronic-dissemination-cat-ii-partly">V-242380 — The Kubernetes etcd must use TLS to protect the confidentiality of sensitive data during electronic dissemination. (CAT II, partly)</h3>
+<ul>
+<li><strong>The check:</strong> The etcd static pod manifest: a finding when <code>--peer-auto-tls</code> is absent or true.</li>
+<li><strong>Judged:</strong> <code>--peer-auto-tls=true</code> with no <code>--peer-cert-file</code> or <code>--peer-key-file</code>, on an etcd whose peer side listens with TLS on a network address.</li>
+<li><strong>Not judged:</strong> An absent <code>--peer-auto-tls</code> (the default is false, and this check wants the flag written), <code>--peer-auto-tls=true</code> beside a peer certificate pair, and an etcd whose peer listener is loopback only.</li>
+<li><strong>Rules:</strong> <code>KN-S039</code> (etcd serves clients or peers in plaintext, or without client certificates)</li>
+</ul>
+<h3 id="v-242382-the-kubernetes-api-server-must-enable-noderbac-as-the-authorization-mode-cat-ii-covered">V-242382 — The Kubernetes API Server must enable Node,RBAC as the authorization mode. (CAT II, covered)</h3>
+<ul>
+<li><strong>The check:</strong> The kube-apiserver static pod manifest: a finding when <code>--authorization-mode</code> is absent or names AlwaysAllow.</li>
+<li><strong>Judged:</strong> An absent or empty <code>--authorization-mode</code> with no <code>--authorization-config</code> (the upstream default is AlwaysAllow), and AlwaysAllow anywhere in the list. An <code>--authorization-config</code> file, ABAC and Webhook are declined with the reason, never passed.</li>
+<li><strong>Note:</strong> The check text asks only that AlwaysAllow is not in effect; the rule title's Node,RBAC is not what it tests, and KN-S038 does not require Node either.</li>
+<li><strong>Rules:</strong> <code>KN-S038</code> (kube-apiserver allows anonymous requests or authorizes every request)</li>
+</ul>
+<h3 id="v-242390-the-kubernetes-api-server-must-have-anonymous-authentication-disabled-cat-i-covered">V-242390 — The Kubernetes API server must have anonymous authentication disabled. (CAT I, covered)</h3>
+<ul>
+<li><strong>The check:</strong> The kube-apiserver static pod manifest: a finding when <code>--anonymous-auth</code> is true.</li>
+<li><strong>Judged:</strong> <code>--anonymous-auth=true</code>. KN-S038 is stricter than the check: it also reports an absent flag, because the upstream default is true. An <code>--authentication-config</code> file with no <code>--anonymous-auth</code> is declined, never passed.</li>
+<li><strong>Note:</strong> Where AlwaysAllow is also in effect KN-S038 reports that once, as the authorization finding, and does not repeat anonymous access in a second one: the rule fires either way.</li>
+<li><strong>Rules:</strong> <code>KN-S038</code> (kube-apiserver allows anonymous requests or authorizes every request)</li>
+</ul>
+<h3 id="v-242414-the-kubernetes-cluster-must-use-non-privileged-host-ports-for-user-pods-cat-ii-partly">V-242414 — The Kubernetes cluster must use non-privileged host ports for user pods. (CAT II, partly)</h3>
+<ul>
+<li><strong>The check:</strong> Pods in user namespaces: a finding when one uses a privileged host port.</li>
+<li><strong>Judged:</strong> Every <code>hostPort</code> a container declares, with the port number in the finding.</li>
+<li><strong>Not judged:</strong> Which of them the check counts. KN-S011 reports a <code>hostPort</code> of 1024 and above and one in <code>kube-system</code> the same as a privileged one in a user namespace, so a KN-S011 finding is not by itself a finding here: read the port and the namespace. A <code>hostNetwork</code> pod that binds a privileged port without declaring <code>hostPort</code> is KN-S009's finding, not this rule's.</li>
+<li><strong>Rules:</strong> <code>KN-S011</code> (hostPort used)</li>
+</ul>
+<h3 id="v-242423-kubernetes-etcd-must-enable-client-authentication-to-secure-service-cat-ii-partly">V-242423 — Kubernetes etcd must enable client authentication to secure service. (CAT II, partly)</h3>
+<ul>
+<li><strong>The check:</strong> The etcd static pod manifest: a finding when <code>--client-cert-auth</code> is absent or false.</li>
+<li><strong>Judged:</strong> An absent or false <code>--client-cert-auth</code> with no <code>--trusted-ca-file</code>, on an etcd whose client side listens with TLS on a network address: any client that reaches the port is accepted without a certificate.</li>
+<li><strong>Not judged:</strong> An absent or false <code>--client-cert-auth</code> beside a <code>--trusted-ca-file</code> (etcd requires a client certificate then, so KN-S039 is clean, and this check is still a finding), and an etcd that listens on loopback only.</li>
+<li><strong>Rules:</strong> <code>KN-S039</code> (etcd serves clients or peers in plaintext, or without client certificates)</li>
+</ul>
+<h3 id="v-242426-kubernetes-etcd-must-enable-client-authentication-to-secure-service-cat-ii-partly">V-242426 — Kubernetes etcd must enable client authentication to secure service. (CAT II, partly)</h3>
+<ul>
+<li><strong>The check:</strong> The etcd static pod manifest: a finding when <code>--peer-client-cert-auth</code> is absent or false.</li>
+<li><strong>Judged:</strong> An absent or false <code>--peer-client-cert-auth</code> with no <code>--peer-trusted-ca-file</code>, on an etcd whose peer side listens with TLS on a network address.</li>
+<li><strong>Not judged:</strong> An absent or false <code>--peer-client-cert-auth</code> beside a <code>--peer-trusted-ca-file</code> (etcd requires a peer certificate then, so KN-S039 is clean, and this check is still a finding), and an etcd whose peer listener is loopback only.</li>
+<li><strong>Rules:</strong> <code>KN-S039</code> (etcd serves clients or peers in plaintext, or without client certificates)</li>
+</ul>
+<h3 id="v-274883-sensitive-information-must-be-stored-using-kubernetes-secrets-or-an-external-secret-store-provider-cat-i-partly">V-274883 — Sensitive information must be stored using Kubernetes Secrets or an external Secret store provider. (CAT I, partly)</h3>
+<ul>
+<li><strong>The check:</strong> Every workload and ConfigMap in the cluster, read by a person: a finding when one holds sensitive information outside a Secret.</li>
+<li><strong>Judged:</strong> A credential kube-noob recognises by name or by shape: a literal value in a credential-named <code>env</code> variable or a credential passed in <code>command</code> or <code>args</code> (KN-S013), and a credential-named key, a URL with a password, a private key or a token in a ConfigMap (KN-S026).</li>
+<li><strong>Not judged:</strong> Sensitive information that is not a credential, or does not look like one: a personal identifier, a customer record, an internal hostname. The check is a manual review against what the organisation calls sensitive, and no pattern stands in for that.</li>
+<li><strong>Rules:</strong> <code>KN-S013</code> (Secret value hard-coded in environment); <code>KN-S026</code> (Credential stored in a ConfigMap)</li>
+</ul>
+<h3 id="v-274884-kubernetes-must-limit-secret-access-on-a-need-to-know-basis-cat-ii-partly">V-274884 — Kubernetes must limit Secret access on a need-to-know basis. (CAT II, partly)</h3>
+<ul>
+<li><strong>The check:</strong> RBAC and workloads: a finding when an account can read Secrets, or a workload mounts one, without a documented requirement.</li>
+<li><strong>Judged:</strong> Which roles can read Secrets: <code>list</code> or <code>watch</code> on Secrets, and <code>get</code> on Secrets with no <code>resourceNames</code> (KN-S017), and a wildcard in <code>resources</code> or <code>verbs</code>, which includes them (KN-S015).</li>
+<li><strong>Not judged:</strong> Whether a requirement is documented, which is the whole of the finding. KN-S017 also treats <code>get</code> limited to named Secrets as least privilege and says nothing, where this check still wants the requirement on paper; and no rule lists which workloads mount which Secret.</li>
+<li><strong>Rules:</strong> <code>KN-S015</code> (RBAC wildcard grants); <code>KN-S017</code> (RBAC privilege-escalation paths)</li>
+</ul>
+<h2 id="the-43-rules-not-covered-the-backlog">The 43 rules not covered: the backlog</h2>
+<p>A manifest could decide each of these, and no kube-noob rule reads it. Most are one flag in a control plane static pod manifest. A row leaves this list only with a rule and a fixture.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>CAT</th>
+<th>What a rule would read</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V-242376</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--tls-min-version</code> from the kube-controller-manager static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242377</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--tls-min-version</code> from the kube-scheduler static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242378</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--tls-min-version</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242381</td>
+<td>CAT I</td>
+<td>A rule that reads <code>--use-service-account-credentials</code> from the kube-controller-manager static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242383</td>
+<td>CAT I</td>
+<td>A rule that reports a workload or Service whose namespace is <code>default</code>, <code>kube-public</code> or <code>kube-node-lease</code>. An object with no <code>metadata.namespace</code> lands wherever it is applied, which a manifest does not say.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242384</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--bind-address</code> from the kube-scheduler static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242385</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--bind-address</code> from the kube-controller-manager static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242389</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--secure-port</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242395</td>
+<td>CAT II</td>
+<td>A rule that reports a workload labelled <code>k8s-app: kubernetes-dashboard</code>.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242398</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--feature-gates</code> from the control plane static pod manifests.</td>
+<td>The kubelet half of this check needs each node's kubelet command line and configuration file, which no manifest holds.</td>
+</tr>
+<tr>
+<td>V-242399</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--feature-gates</code> from the control plane static pod manifests.</td>
+<td>The kubelet half of this check needs each node's kubelet command line and configuration file, which no manifest holds.</td>
+</tr>
+<tr>
+<td>V-242400</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--feature-gates</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242402</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--audit-log-path</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242403</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--audit-policy-file</code> from the kube-apiserver static pod manifest, and an <code>audit.k8s.io</code> Policy given as input.</td>
+<td>The policy file is a file on the control plane node; it is judged only if it is given as input.</td>
+</tr>
+<tr>
+<td>V-242409</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--profiling</code> from the kube-controller-manager static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242415</td>
+<td>CAT I</td>
+<td>A rule that reports <code>env[].valueFrom.secretKeyRef</code> and <code>envFrom[].secretRef</code> in a pod spec.</td>
+<td>KN-S013 reports a different defect, a literal credential in <code>env</code>, and its remediation names <code>secretKeyRef</code>, which this check counts as a finding. Mounting the Secret as a file satisfies both.</td>
+</tr>
+<tr>
+<td>V-242417</td>
+<td>CAT II</td>
+<td>A rule that reports a workload in a system namespace that is not a known system component. Telling a user pod from a system one needs a list kube-noob does not hold.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242418</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--tls-cipher-suites</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242419</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--client-ca-file</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242421</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--root-ca-file</code> from the kube-controller-manager static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242422</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--tls-cert-file</code> and <code>--tls-private-key-file</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242427</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--key-file</code> from the etcd static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242428</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--cert-file</code> from the etcd static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242429</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--etcd-cafile</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242430</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--etcd-certfile</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242431</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--etcd-keyfile</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242432</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--peer-cert-file</code> from the etcd static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242433</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--peer-key-file</code> from the etcd static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242436</td>
+<td>CAT I</td>
+<td>A rule that reads <code>--enable-admission-plugins</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242437</td>
+<td>CAT I</td>
+<td>A rule that reads a PodSecurityPolicy's <code>runAsUser</code>, <code>supplementalGroups</code> and <code>fsGroup</code> on a target below 1.25.</td>
+<td>The PodSecurityPolicy API was removed in Kubernetes 1.25, and the check text is written for earlier versions. KN-V005 reports a PodSecurityPolicy as a removed API on 1.25 and later, and KN-S032 reports a namespace that enforces no pod security level; neither is this check.</td>
+</tr>
+<tr>
+<td>V-242438</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--request-timeout</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242442</td>
+<td>CAT II</td>
+<td>A rule that reports one image repository at two tags or digests across a bundle. What is running, as opposed to what the manifests name, is cluster state.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242461</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--audit-policy-file</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242462</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--audit-log-maxsize</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242463</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--audit-log-maxbackup</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242464</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--audit-log-maxage</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-242465</td>
+<td>CAT II</td>
+<td>A rule that reads <code>--audit-log-path</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-245542</td>
+<td>CAT I</td>
+<td>A rule that reads <code>--basic-auth-file</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-245543</td>
+<td>CAT I</td>
+<td>A rule that reads <code>--token-auth-file</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-245544</td>
+<td>CAT I</td>
+<td>A rule that reads <code>--kubelet-client-certificate</code> and <code>--kubelet-client-key</code> from the kube-apiserver static pod manifest.</td>
+<td></td>
+</tr>
+<tr>
+<td>V-254800</td>
+<td>CAT I</td>
+<td>A rule that reads <code>--admission-control-config-file</code> from the kube-apiserver static pod manifest, and an AdmissionConfiguration given as input.</td>
+<td>KN-S032 reports a namespace with no <code>pod-security.kubernetes.io/enforce</code> label, which is where a cluster with no such file falls back to privileged; it does not read the file or the flag, so it is not this check.</td>
+</tr>
+<tr>
+<td>V-254801</td>
+<td>CAT I</td>
+<td>A rule that reads <code>--feature-gates</code> from the control plane static pod manifests.</td>
+<td>The kubelet half of this check needs each node's kubelet command line and configuration file, which no manifest holds.</td>
+</tr>
+<tr>
+<td>V-274882</td>
+<td>CAT I</td>
+<td>A rule that reads <code>--encryption-provider-config</code> from the kube-apiserver static pod manifest, and an EncryptionConfiguration given as input.</td>
+<td>KN-S040 judges encryption at rest on OpenShift, from the <code>APIServer</code> object named <code>cluster</code>. That is a different object on a different platform, and it is not this check.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="every-rule-all-92">Every rule: all 92</h2>
+<p>The V-ID links to the control file the row's id, rule id and severity were parsed from, at the pinned commit. The last column is what the row's status rests on: what a rule judges and does not, the evidence a check needs, or the rule that would cover it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>STIG ID</th>
+<th>CAT</th>
+<th>Title</th>
+<th>The check reads</th>
+<th>Status</th>
+<th>kube-noob rules</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242376.rb">V-242376</a></td>
+<td>CNTR-K8-000150</td>
+<td>CAT II</td>
+<td>The Kubernetes Controller Manager must use TLS 1.2, at a minimum, to protect the confidentiality of sensitive data during electronic dissemination.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--tls-min-version</code> from the kube-controller-manager static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242377.rb">V-242377</a></td>
+<td>CNTR-K8-000160</td>
+<td>CAT II</td>
+<td>The Kubernetes Scheduler must use TLS 1.2, at a minimum, to protect the confidentiality of sensitive data during electronic dissemination.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--tls-min-version</code> from the kube-scheduler static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242378.rb">V-242378</a></td>
+<td>CNTR-K8-000170</td>
+<td>CAT II</td>
+<td>The Kubernetes API Server must use TLS 1.2, at a minimum, to protect the confidentiality of sensitive data during electronic dissemination.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--tls-min-version</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242379.rb">V-242379</a></td>
+<td>CNTR-K8-000180</td>
+<td>CAT II</td>
+<td>The Kubernetes etcd must use TLS to protect the confidentiality of sensitive data during electronic dissemination.</td>
+<td>control plane static pod manifest</td>
+<td>partly</td>
+<td><code>KN-S039</code></td>
+<td>Not judged: An absent <code>--auto-tls</code> (etcd's default is false, and KN-S039 reads the default as off, where this check wants the flag written), <code>--auto-tls=true</code> beside a certificate pair (etcd ignores the switch, the check does not), and an etcd that listens on loopback only.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242380.rb">V-242380</a></td>
+<td>CNTR-K8-000190</td>
+<td>CAT II</td>
+<td>The Kubernetes etcd must use TLS to protect the confidentiality of sensitive data during electronic dissemination.</td>
+<td>control plane static pod manifest</td>
+<td>partly</td>
+<td><code>KN-S039</code></td>
+<td>Not judged: An absent <code>--peer-auto-tls</code> (the default is false, and this check wants the flag written), <code>--peer-auto-tls=true</code> beside a peer certificate pair, and an etcd whose peer listener is loopback only.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242381.rb">V-242381</a></td>
+<td>CNTR-K8-000220</td>
+<td>CAT I</td>
+<td>The Kubernetes Controller Manager must create unique service accounts for each work payload.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--use-service-account-credentials</code> from the kube-controller-manager static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242382.rb">V-242382</a></td>
+<td>CNTR-K8-000270</td>
+<td>CAT II</td>
+<td>The Kubernetes API Server must enable Node,RBAC as the authorization mode.</td>
+<td>control plane static pod manifest</td>
+<td>covered</td>
+<td><code>KN-S038</code></td>
+<td>Judged: An absent or empty <code>--authorization-mode</code> with no <code>--authorization-config</code> (the upstream default is AlwaysAllow), and AlwaysAllow anywhere in the list. An <code>--authorization-config</code> file, ABAC and Webhook are declined with the reason, never passed.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242383.rb">V-242383</a></td>
+<td>CNTR-K8-000290</td>
+<td>CAT I</td>
+<td>User-managed resources must be created in dedicated namespaces.</td>
+<td>objects in the cluster</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reports a workload or Service whose namespace is <code>default</code>, <code>kube-public</code> or <code>kube-node-lease</code>. An object with no <code>metadata.namespace</code> lands wherever it is applied, which a manifest does not say.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242384.rb">V-242384</a></td>
+<td>CNTR-K8-000300</td>
+<td>CAT II</td>
+<td>The Kubernetes Scheduler must have secure binding.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--bind-address</code> from the kube-scheduler static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242385.rb">V-242385</a></td>
+<td>CNTR-K8-000310</td>
+<td>CAT II</td>
+<td>The Kubernetes Controller Manager must have secure binding.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--bind-address</code> from the kube-controller-manager static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242387.rb">V-242387</a></td>
+<td>CNTR-K8-000330</td>
+<td>CAT I</td>
+<td>The Kubernetes Kubelet must have the "readOnlyPort" flag disabled.</td>
+<td>kubelet process and configuration file</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: Each node's kubelet command line and the KubeletConfiguration file it loads (<code>--config</code>), for <code>readOnlyPort</code>. No kube-noob rule reads either, and that includes a KubeletConfiguration file given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242389.rb">V-242389</a></td>
+<td>CNTR-K8-000350</td>
+<td>CAT II</td>
+<td>The Kubernetes API server must have the secure port set.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--secure-port</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242390.rb">V-242390</a></td>
+<td>CNTR-K8-000360</td>
+<td>CAT I</td>
+<td>The Kubernetes API server must have anonymous authentication disabled.</td>
+<td>control plane static pod manifest</td>
+<td>covered</td>
+<td><code>KN-S038</code></td>
+<td>Judged: <code>--anonymous-auth=true</code>. KN-S038 is stricter than the check: it also reports an absent flag, because the upstream default is true. An <code>--authentication-config</code> file with no <code>--anonymous-auth</code> is declined, never passed.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242391.rb">V-242391</a></td>
+<td>CNTR-K8-000370</td>
+<td>CAT I</td>
+<td>The Kubernetes Kubelet must have anonymous authentication disabled.</td>
+<td>kubelet process and configuration file</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: Each node's kubelet command line and the KubeletConfiguration file it loads (<code>--config</code>), for <code>authentication.anonymous.enabled</code>. No kube-noob rule reads either, and that includes a KubeletConfiguration file given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242392.rb">V-242392</a></td>
+<td>CNTR-K8-000380</td>
+<td>CAT I</td>
+<td>The Kubernetes kubelet must enable explicit authorization.</td>
+<td>kubelet process and configuration file</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: Each node's kubelet command line and the KubeletConfiguration file it loads (<code>--config</code>), for the authorization mode. No kube-noob rule reads either, and that includes a KubeletConfiguration file given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242393.rb">V-242393</a></td>
+<td>CNTR-K8-000400</td>
+<td>CAT II</td>
+<td>Kubernetes Worker Nodes must not have sshd service running.</td>
+<td>node or cluster state</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>systemctl status sshd</code> from every worker node. Nothing in a manifest says which services a node runs.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242394.rb">V-242394</a></td>
+<td>CNTR-K8-000410</td>
+<td>CAT II</td>
+<td>Kubernetes Worker Nodes must not have the sshd service enabled.</td>
+<td>node or cluster state</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>systemctl is-enabled sshd</code> from every worker node.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242395.rb">V-242395</a></td>
+<td>CNTR-K8-000420</td>
+<td>CAT II</td>
+<td>Kubernetes dashboard must not be enabled.</td>
+<td>objects in the cluster</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reports a workload labelled <code>k8s-app: kubernetes-dashboard</code>.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242396.rb">V-242396</a></td>
+<td>CNTR-K8-000430</td>
+<td>CAT II</td>
+<td>Kubernetes Kubectl cp command must give expected access and results.</td>
+<td>node or cluster state</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>kubectl version --client</code> from the control plane and every worker node.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242397.rb">V-242397</a></td>
+<td>CNTR-K8-000440</td>
+<td>CAT I</td>
+<td>The Kubernetes kubelet static PodPath must not enable static pods.</td>
+<td>kubelet process and configuration file</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: Each node's kubelet command line and the KubeletConfiguration file it loads (<code>--config</code>), for <code>staticPodPath</code>, and the kubelet's systemd unit. No kube-noob rule reads either, and that includes a KubeletConfiguration file given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242398.rb">V-242398</a></td>
+<td>CNTR-K8-000450</td>
+<td>CAT II</td>
+<td>Kubernetes DynamicAuditing must not be enabled.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--feature-gates</code> from the control plane static pod manifests.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242399.rb">V-242399</a></td>
+<td>CNTR-K8-000460</td>
+<td>CAT II</td>
+<td>Kubernetes DynamicKubeletConfig must not be enabled.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--feature-gates</code> from the control plane static pod manifests.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242400.rb">V-242400</a></td>
+<td>CNTR-K8-000470</td>
+<td>CAT II</td>
+<td>The Kubernetes API server must have Alpha APIs disabled.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--feature-gates</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242402.rb">V-242402</a></td>
+<td>CNTR-K8-000610</td>
+<td>CAT II</td>
+<td>The Kubernetes API Server must have an audit log path set.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--audit-log-path</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242403.rb">V-242403</a></td>
+<td>CNTR-K8-000700</td>
+<td>CAT II</td>
+<td>Kubernetes API Server must generate audit records that identify what type of event has occurred, identify the source of the event, contain the event results, identify any users, and identify any containers associated with the event.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--audit-policy-file</code> from the kube-apiserver static pod manifest, and an <code>audit.k8s.io</code> Policy given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242404.rb">V-242404</a></td>
+<td>CNTR-K8-000850</td>
+<td>CAT II</td>
+<td>Kubernetes Kubelet must deny hostname override.</td>
+<td>kubelet process and configuration file</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: Each node's kubelet command line and the KubeletConfiguration file it loads (<code>--config</code>), for <code>--hostname-override</code>. No kube-noob rule reads either, and that includes a KubeletConfiguration file given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242405.rb">V-242405</a></td>
+<td>CNTR-K8-000860</td>
+<td>CAT II</td>
+<td>The Kubernetes manifests must be owned by root.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for a file under <code>/etc/kubernetes/manifests</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242406.rb">V-242406</a></td>
+<td>CNTR-K8-000880</td>
+<td>CAT II</td>
+<td>The Kubernetes KubeletConfiguration file must be owned by root.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for the KubeletConfiguration file on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242407.rb">V-242407</a></td>
+<td>CNTR-K8-000890</td>
+<td>CAT II</td>
+<td>The Kubernetes KubeletConfiguration files must have file permissions set to 644 or more restrictive.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for the KubeletConfiguration file on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242408.rb">V-242408</a></td>
+<td>CNTR-K8-000900</td>
+<td>CAT II</td>
+<td>The Kubernetes manifest files must have least privileges.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for a file under <code>/etc/kubernetes/manifests</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242409.rb">V-242409</a></td>
+<td>CNTR-K8-000910</td>
+<td>CAT II</td>
+<td>Kubernetes Controller Manager must disable profiling.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--profiling</code> from the kube-controller-manager static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242410.rb">V-242410</a></td>
+<td>CNTR-K8-000920</td>
+<td>CAT II</td>
+<td>The Kubernetes API Server must enforce ports, protocols, and services (PPS) that adhere to the Ports, Protocols, and Services Management Category Assurance List (PPSM CAL).</td>
+<td>PPSM list and system documentation</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: The current PPSM CAL, the system's documented ports, protocols and services, and an interview. kube-noob lists the Services a bundle declares and holds no CAL to compare them with.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242411.rb">V-242411</a></td>
+<td>CNTR-K8-000930</td>
+<td>CAT II</td>
+<td>The Kubernetes Scheduler must enforce ports, protocols, and services (PPS) that adhere to the Ports, Protocols, and Services Management Category Assurance List (PPSM CAL).</td>
+<td>PPSM list and system documentation</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: The current PPSM CAL, the system's documented ports, protocols and services, and an interview.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242412.rb">V-242412</a></td>
+<td>CNTR-K8-000940</td>
+<td>CAT II</td>
+<td>The Kubernetes Controllers must enforce ports, protocols, and services (PPS) that adhere to the Ports, Protocols, and Services Management Category Assurance List (PPSM CAL).</td>
+<td>PPSM list and system documentation</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: The current PPSM CAL, the system's documented ports, protocols and services, and an interview.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242413.rb">V-242413</a></td>
+<td>CNTR-K8-000950</td>
+<td>CAT II</td>
+<td>The Kubernetes etcd must enforce ports, protocols, and services (PPS) that adhere to the Ports, Protocols, and Services Management Category Assurance List (PPSM CAL).</td>
+<td>PPSM list and system documentation</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: The current PPSM CAL, the system's documented ports, protocols and services, and an interview.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242414.rb">V-242414</a></td>
+<td>CNTR-K8-000960</td>
+<td>CAT II</td>
+<td>The Kubernetes cluster must use non-privileged host ports for user pods.</td>
+<td>objects in the cluster</td>
+<td>partly</td>
+<td><code>KN-S011</code></td>
+<td>Not judged: Which of them the check counts. KN-S011 reports a <code>hostPort</code> of 1024 and above and one in <code>kube-system</code> the same as a privileged one in a user namespace, so a KN-S011 finding is not by itself a finding here: read the port and the namespace. A <code>hostNetwork</code> pod that binds a privileged port without declaring <code>hostPort</code> is KN-S009's finding, not this rule's.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242415.rb">V-242415</a></td>
+<td>CNTR-K8-001160</td>
+<td>CAT I</td>
+<td>Secrets in Kubernetes must not be stored as environment variables.</td>
+<td>objects in the cluster</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reports <code>env[].valueFrom.secretKeyRef</code> and <code>envFrom[].secretRef</code> in a pod spec.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242417.rb">V-242417</a></td>
+<td>CNTR-K8-001360</td>
+<td>CAT II</td>
+<td>Kubernetes must separate user functionality.</td>
+<td>objects in the cluster</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reports a workload in a system namespace that is not a known system component. Telling a user pod from a system one needs a list kube-noob does not hold.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242418.rb">V-242418</a></td>
+<td>CNTR-K8-001400</td>
+<td>CAT II</td>
+<td>The Kubernetes API server must use approved cipher suites.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--tls-cipher-suites</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242419.rb">V-242419</a></td>
+<td>CNTR-K8-001410</td>
+<td>CAT II</td>
+<td>Kubernetes API Server must have the SSL Certificate Authority set.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--client-ca-file</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242420.rb">V-242420</a></td>
+<td>CNTR-K8-001420</td>
+<td>CAT II</td>
+<td>Kubernetes Kubelet must have the SSL Certificate Authority set.</td>
+<td>kubelet process and configuration file</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: Each node's kubelet command line and the KubeletConfiguration file it loads (<code>--config</code>), for <code>clientCAFile</code>. No kube-noob rule reads either, and that includes a KubeletConfiguration file given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242421.rb">V-242421</a></td>
+<td>CNTR-K8-001430</td>
+<td>CAT II</td>
+<td>Kubernetes Controller Manager must have the SSL Certificate Authority set.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--root-ca-file</code> from the kube-controller-manager static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242422.rb">V-242422</a></td>
+<td>CNTR-K8-001440</td>
+<td>CAT II</td>
+<td>Kubernetes API Server must have a certificate for communication.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--tls-cert-file</code> and <code>--tls-private-key-file</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242423.rb">V-242423</a></td>
+<td>CNTR-K8-001450</td>
+<td>CAT II</td>
+<td>Kubernetes etcd must enable client authentication to secure service.</td>
+<td>control plane static pod manifest</td>
+<td>partly</td>
+<td><code>KN-S039</code></td>
+<td>Not judged: An absent or false <code>--client-cert-auth</code> beside a <code>--trusted-ca-file</code> (etcd requires a client certificate then, so KN-S039 is clean, and this check is still a finding), and an etcd that listens on loopback only.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242424.rb">V-242424</a></td>
+<td>CNTR-K8-001460</td>
+<td>CAT II</td>
+<td>Kubernetes Kubelet must enable tlsPrivateKeyFile for client authentication to secure service.</td>
+<td>kubelet process and configuration file</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: Each node's kubelet command line and the KubeletConfiguration file it loads (<code>--config</code>), for <code>tlsPrivateKeyFile</code>. No kube-noob rule reads either, and that includes a KubeletConfiguration file given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242425.rb">V-242425</a></td>
+<td>CNTR-K8-001470</td>
+<td>CAT II</td>
+<td>Kubernetes Kubelet must enable tlsCertFile for client authentication to secure service.</td>
+<td>kubelet process and configuration file</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: Each node's kubelet command line and the KubeletConfiguration file it loads (<code>--config</code>), for <code>tlsCertFile</code>. No kube-noob rule reads either, and that includes a KubeletConfiguration file given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242426.rb">V-242426</a></td>
+<td>CNTR-K8-001480</td>
+<td>CAT II</td>
+<td>Kubernetes etcd must enable client authentication to secure service.</td>
+<td>control plane static pod manifest</td>
+<td>partly</td>
+<td><code>KN-S039</code></td>
+<td>Not judged: An absent or false <code>--peer-client-cert-auth</code> beside a <code>--peer-trusted-ca-file</code> (etcd requires a peer certificate then, so KN-S039 is clean, and this check is still a finding), and an etcd whose peer listener is loopback only.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242427.rb">V-242427</a></td>
+<td>CNTR-K8-001490</td>
+<td>CAT II</td>
+<td>Kubernetes etcd must have a key file for secure communication.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--key-file</code> from the etcd static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242428.rb">V-242428</a></td>
+<td>CNTR-K8-001500</td>
+<td>CAT II</td>
+<td>Kubernetes etcd must have a certificate for communication.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--cert-file</code> from the etcd static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242429.rb">V-242429</a></td>
+<td>CNTR-K8-001510</td>
+<td>CAT II</td>
+<td>Kubernetes etcd must have the SSL Certificate Authority set.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--etcd-cafile</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242430.rb">V-242430</a></td>
+<td>CNTR-K8-001520</td>
+<td>CAT II</td>
+<td>Kubernetes etcd must have a certificate for communication.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--etcd-certfile</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242431.rb">V-242431</a></td>
+<td>CNTR-K8-001530</td>
+<td>CAT II</td>
+<td>Kubernetes etcd must have a key file for secure communication.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--etcd-keyfile</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242432.rb">V-242432</a></td>
+<td>CNTR-K8-001540</td>
+<td>CAT II</td>
+<td>Kubernetes etcd must have peer-cert-file set for secure communication.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--peer-cert-file</code> from the etcd static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242433.rb">V-242433</a></td>
+<td>CNTR-K8-001550</td>
+<td>CAT II</td>
+<td>Kubernetes etcd must have a peer-key-file set for secure communication.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--peer-key-file</code> from the etcd static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242434.rb">V-242434</a></td>
+<td>CNTR-K8-001620</td>
+<td>CAT I</td>
+<td>Kubernetes Kubelet must enable kernel protection.</td>
+<td>kubelet process and configuration file</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: Each node's kubelet command line and the KubeletConfiguration file it loads (<code>--config</code>), for <code>protectKernelDefaults</code>. No kube-noob rule reads either, and that includes a KubeletConfiguration file given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242436.rb">V-242436</a></td>
+<td>CNTR-K8-002000</td>
+<td>CAT I</td>
+<td>The Kubernetes API server must have the ValidatingAdmissionWebhook enabled.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--enable-admission-plugins</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242437.rb">V-242437</a></td>
+<td>CNTR-K8-002010</td>
+<td>CAT I</td>
+<td>Kubernetes must have a pod security policy set.</td>
+<td>objects in the cluster</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads a PodSecurityPolicy's <code>runAsUser</code>, <code>supplementalGroups</code> and <code>fsGroup</code> on a target below 1.25.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242438.rb">V-242438</a></td>
+<td>CNTR-K8-002600</td>
+<td>CAT II</td>
+<td>Kubernetes API Server must configure timeouts to limit attack surface.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--request-timeout</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242442.rb">V-242442</a></td>
+<td>CNTR-K8-002700</td>
+<td>CAT II</td>
+<td>Kubernetes must remove old components after updated versions have been installed.</td>
+<td>objects in the cluster</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reports one image repository at two tags or digests across a bundle. What is running, as opposed to what the manifests name, is cluster state.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-242443.rb">V-242443</a></td>
+<td>CNTR-K8-002720</td>
+<td>CAT II</td>
+<td>Kubernetes must contain the latest updates as authorized by IAVMs, CTOs, DTMs, and STIGs.</td>
+<td>node or cluster state</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>kubectl version</code> from the cluster, and the organisation's list of authorized versions. A manifest names neither.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242444.rb">V-242444</a></td>
+<td>CNTR-K8-003110</td>
+<td>CAT II</td>
+<td>The Kubernetes component manifests must be owned by root.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for a file under <code>/etc/kubernetes/manifests</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242445.rb">V-242445</a></td>
+<td>CNTR-K8-003120</td>
+<td>CAT II</td>
+<td>The Kubernetes component etcd must be owned by etcd.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for a file under <code>/var/lib/etcd</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242446.rb">V-242446</a></td>
+<td>CNTR-K8-003130</td>
+<td>CAT II</td>
+<td>The Kubernetes conf files must be owned by root.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for <code>admin.conf</code>, <code>scheduler.conf</code> or <code>controller-manager.conf</code> under <code>/etc/kubernetes</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242447.rb">V-242447</a></td>
+<td>CNTR-K8-003140</td>
+<td>CAT II</td>
+<td>The Kubernetes Kube Proxy kubeconfig must have file permissions set to 644 or more restrictive.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for the kube-proxy kubeconfig on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242448.rb">V-242448</a></td>
+<td>CNTR-K8-003150</td>
+<td>CAT II</td>
+<td>The Kubernetes Kube Proxy kubeconfig must be owned by root.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for the kube-proxy kubeconfig on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242449.rb">V-242449</a></td>
+<td>CNTR-K8-003160</td>
+<td>CAT II</td>
+<td>The Kubernetes Kubelet certificate authority file must have file permissions set to 644 or more restrictive.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for the kubelet's client CA file on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242450.rb">V-242450</a></td>
+<td>CNTR-K8-003170</td>
+<td>CAT II</td>
+<td>The Kubernetes Kubelet certificate authority must be owned by root.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for the kubelet's client CA file on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242451.rb">V-242451</a></td>
+<td>CNTR-K8-003180</td>
+<td>CAT II</td>
+<td>The Kubernetes component PKI must be owned by root.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for a file under <code>/etc/kubernetes/pki</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242452.rb">V-242452</a></td>
+<td>CNTR-K8-003190</td>
+<td>CAT II</td>
+<td>The Kubernetes kubelet KubeConfig must have file permissions set to 644 or more restrictive.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for <code>/etc/kubernetes/kubelet.conf</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242453.rb">V-242453</a></td>
+<td>CNTR-K8-003200</td>
+<td>CAT II</td>
+<td>The Kubernetes kubelet KubeConfig file must be owned by root.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for <code>/etc/kubernetes/kubelet.conf</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242454.rb">V-242454</a></td>
+<td>CNTR-K8-003210</td>
+<td>CAT II</td>
+<td>The Kubernetes kubeadm.conf must be owned by root.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for the kubeadm configuration file on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242455.rb">V-242455</a></td>
+<td>CNTR-K8-003220</td>
+<td>CAT II</td>
+<td>The Kubernetes kubeadm.conf must have file permissions set to 644 or more restrictive.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for the kubeadm configuration file on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242456.rb">V-242456</a></td>
+<td>CNTR-K8-003230</td>
+<td>CAT II</td>
+<td>The Kubernetes kubelet config must have file permissions set to 644 or more restrictive.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for <code>/var/lib/kubelet/config.yaml</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242457.rb">V-242457</a></td>
+<td>CNTR-K8-003240</td>
+<td>CAT II</td>
+<td>The Kubernetes kubelet config must be owned by root.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for <code>/var/lib/kubelet/config.yaml</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242459.rb">V-242459</a></td>
+<td>CNTR-K8-003260</td>
+<td>CAT II</td>
+<td>The Kubernetes etcd must have file permissions set to 644 or more restrictive.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for a file under <code>/var/lib/etcd</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242460.rb">V-242460</a></td>
+<td>CNTR-K8-003270</td>
+<td>CAT II</td>
+<td>The Kubernetes admin kubeconfig must have file permissions set to 644 or more restrictive.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for <code>admin.conf</code>, <code>scheduler.conf</code> or <code>controller-manager.conf</code> under <code>/etc/kubernetes</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242461.rb">V-242461</a></td>
+<td>CNTR-K8-003280</td>
+<td>CAT II</td>
+<td>Kubernetes API Server audit logs must be enabled.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--audit-policy-file</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242462.rb">V-242462</a></td>
+<td>CNTR-K8-003290</td>
+<td>CAT II</td>
+<td>The Kubernetes API Server must be set to audit log max size.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--audit-log-maxsize</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242463.rb">V-242463</a></td>
+<td>CNTR-K8-003300</td>
+<td>CAT II</td>
+<td>The Kubernetes API Server must be set to audit log maximum backup.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--audit-log-maxbackup</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242464.rb">V-242464</a></td>
+<td>CNTR-K8-003310</td>
+<td>CAT II</td>
+<td>The Kubernetes API Server audit log retention must be set.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--audit-log-maxage</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242465.rb">V-242465</a></td>
+<td>CNTR-K8-003320</td>
+<td>CAT II</td>
+<td>The Kubernetes API Server audit log path must be set.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--audit-log-path</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242466.rb">V-242466</a></td>
+<td>CNTR-K8-003330</td>
+<td>CAT II</td>
+<td>The Kubernetes PKI CRT must have file permissions set to 644 or more restrictive.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for a <code>.crt</code> file under <code>/etc/kubernetes/pki</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-242467.rb">V-242467</a></td>
+<td>CNTR-K8-003340</td>
+<td>CAT II</td>
+<td>The Kubernetes PKI keys must have file permissions set to 600 or more restrictive.</td>
+<td>file ownership and mode on a node</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: <code>stat</code> output for a <code>.key</code> file under <code>/etc/kubernetes/pki</code> on every node that holds it. A manifest carries no file ownership or mode.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-245541.rb">V-245541</a></td>
+<td>CNTR-K8-001300</td>
+<td>CAT II</td>
+<td>Kubernetes Kubelet must not disable timeouts.</td>
+<td>kubelet process and configuration file</td>
+<td>not determinable from manifests</td>
+<td>—</td>
+<td>Needs: Each node's kubelet command line and the KubeletConfiguration file it loads (<code>--config</code>), for <code>streamingConnectionIdleTimeout</code>. No kube-noob rule reads either, and that includes a KubeletConfiguration file given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-245542.rb">V-245542</a></td>
+<td>CNTR-K8-002620</td>
+<td>CAT I</td>
+<td>Kubernetes API Server must disable basic authentication to protect information in transit.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--basic-auth-file</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-245543.rb">V-245543</a></td>
+<td>CNTR-K8-002630</td>
+<td>CAT I</td>
+<td>Kubernetes API Server must disable token authentication to protect information in transit.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--token-auth-file</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-node-stig-baseline/blob/be9be05bb2f402f099c40e6803b7fa2de0291b74/controls/SV-245544.rb">V-245544</a></td>
+<td>CNTR-K8-002640</td>
+<td>CAT I</td>
+<td>Kubernetes endpoints must use approved organizational certificate and key pair to protect information in transit.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--kubelet-client-certificate</code> and <code>--kubelet-client-key</code> from the kube-apiserver static pod manifest.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-254800.rb">V-254800</a></td>
+<td>CNTR-K8-002011</td>
+<td>CAT I</td>
+<td>Kubernetes must have a Pod Security Admission control file configured.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--admission-control-config-file</code> from the kube-apiserver static pod manifest, and an AdmissionConfiguration given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-254801.rb">V-254801</a></td>
+<td>CNTR-K8-002001</td>
+<td>CAT I</td>
+<td>Kubernetes must enable PodSecurity admission controller on static pods and Kubelets.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--feature-gates</code> from the control plane static pod manifests.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-274882.rb">V-274882</a></td>
+<td>CNTR-K8-001162</td>
+<td>CAT I</td>
+<td>Kubernetes Secrets must be encrypted at rest.</td>
+<td>control plane static pod manifest</td>
+<td>not covered</td>
+<td>—</td>
+<td>Backlog: A rule that reads <code>--encryption-provider-config</code> from the kube-apiserver static pod manifest, and an EncryptionConfiguration given as input.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-274883.rb">V-274883</a></td>
+<td>CNTR-K8-001161</td>
+<td>CAT I</td>
+<td>Sensitive information must be stored using Kubernetes Secrets or an external Secret store provider.</td>
+<td>objects in the cluster</td>
+<td>partly</td>
+<td><code>KN-S013</code>, <code>KN-S026</code></td>
+<td>Not judged: Sensitive information that is not a credential, or does not look like one: a personal identifier, a customer record, an internal hostname. The check is a manual review against what the organisation calls sensitive, and no pattern stands in for that.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mitre/k8s-cluster-stig-baseline/blob/e88e074e5732b6fd74f1a81cab62b45f237b61cd/controls/SV-274884.rb">V-274884</a></td>
+<td>CNTR-K8-001163</td>
+<td>CAT II</td>
+<td>Kubernetes must limit Secret access on a need-to-know basis.</td>
+<td>objects in the cluster</td>
+<td>partly</td>
+<td><code>KN-S015</code>, <code>KN-S017</code></td>
+<td>Not judged: Whether a requirement is documented, which is the whole of the finding. KN-S017 also treats <code>get</code> limited to named Secrets as least privilege and says nothing, where this check still wants the requirement on paper; and no rule lists which workloads mount which Secret.</td>
+</tr>
+</tbody>
+</table></div><p class="edit-link">Source: <a href="https://github.com/kube-noob/kube-noob/blob/main/docs/stig.md">docs/stig.md</a></p></article></div>
+</main>
+<footer class="bottom"><div class="inner">
+  <span>kube-noob 0.12.0 · Apache-2.0 · No AI inside. Works with yours.</span>
+  <span>One question each: <a href="/start/">Start</a> · <a href="/blast-radius/">Blast radius</a> · <a href="/operators/">Operators</a> · <a href="/evidence/">Evidence a reviewer opens</a> · <a href="/testing/">How it is tested</a> · <a href="/journey/">See it run</a></span>
+  <span><a href="/contact/">Contact</a> · <a href="/feedback/">Feedback</a> · <a href="/licensing/">Licensing</a> ·
+    <a href="/insights/">Insights</a> · <a href="/docs/privacy/">Privacy</a> · <a href="/docs/security/">Security</a> ·
+    <a href="https://github.com/kube-noob/kube-noob">Source</a> · <a href="https://pypi.org/project/kube-noob/">PyPI</a> · © 2026</span>
+  <span>Kubernetes, Helm, OpenShift, ROSA, RHACS, StackRox, OpenShift Lightspeed, Claude, Anthropic, GitHub and AWS
+    are trademarks of their respective owners; kube-noob is independent and not endorsed by them.
+    <a href="/notices/">Website notices</a></span>
+</div></footer>
+</body>
+</html>
