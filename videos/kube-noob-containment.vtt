@@ -1,0 +1,137 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:03.720
+Assume somebody is already
+running code in this pod.
+
+2
+00:00:03.720 --> 00:00:06.801
+It is privileged, it shares
+its node's processes,
+
+3
+00:00:06.801 --> 00:00:08.813
+and its token can rewrite roles.
+
+4
+00:00:10.017 --> 00:00:12.850
+So ask kube-noob the one
+question that matters.
+
+5
+00:00:12.850 --> 00:00:13.814
+Is it contained?
+
+6
+00:00:15.017 --> 00:00:15.908
+Not contained.
+
+7
+00:00:15.908 --> 00:00:20.238
+It can step up in the container,
+onto its node and through its role,
+
+8
+00:00:20.238 --> 00:00:22.148
+and nothing limits its egress.
+
+9
+00:00:22.148 --> 00:00:25.268
+23 paths out, each with
+the field that closes it.
+
+10
+00:00:25.268 --> 00:00:26.068
+Exit 1.
+
+11
+00:00:27.284 --> 00:00:28.362
+Lateral movement.
+
+12
+00:00:28.362 --> 00:00:31.598
+This pod holds no token
+and may call one other pod.
+
+13
+00:00:31.598 --> 00:00:36.736
+That pod shares its node's processes, so
+this one is not called contained either,
+
+14
+00:00:36.736 --> 00:00:39.337
+and kube-noob names the pod to vouch for.
+
+15
+00:00:40.551 --> 00:00:44.237
+Now a pod that is contained,
+and what happened while it ran.
+
+16
+00:00:44.237 --> 00:00:46.694
+Point --evidence at a folder of exports,
+
+17
+00:00:46.694 --> 00:00:50.748
+and each file goes to the reader
+that reads it, whatever its name.
+
+18
+00:00:51.951 --> 00:00:56.913
+A command run in it, a Falco alert,
+its token used from another address,
+
+19
+00:00:56.913 --> 00:00:58.499
+then an AWS role taken.
+
+20
+00:00:58.499 --> 00:01:03.737
+kube-noob reads them as one pod's attack
+sequence, in order, seen inside it:
+
+21
+00:01:03.737 --> 00:01:05.805
+not contained, and it exits 1.
+
+22
+00:01:05.805 --> 00:01:08.975
+A log that shows nothing
+never gives one back.
+
+23
+00:01:10.184 --> 00:01:12.495
+Back to the first pod, with --fix.
+
+24
+00:01:12.495 --> 00:01:16.437
+kube-noob writes the fixed
+manifests and reads them again.
+
+25
+00:01:16.437 --> 00:01:20.990
+5 paths are closed, 2 are still
+open, and 16 are only undetermined:
+
+26
+00:01:20.990 --> 00:01:25.544
+the policy it wrote counts only if
+your network plugin enforces it.
+
+27
+00:01:26.751 --> 00:01:28.199
+That is the whole rule.
+
+28
+00:01:28.199 --> 00:01:31.914
+A path out nobody showed closed
+is never counted as closed.
+
+29
+00:01:33.751 --> 00:01:35.228
+Ask it of your own pods.
+
+30
+00:01:35.228 --> 00:01:36.951
+Get it at kube-noob dot com.

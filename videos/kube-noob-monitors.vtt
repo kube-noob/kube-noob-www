@@ -1,0 +1,99 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:05.246
+A Falco rule that never fired, a
+Tetragon policy that posted nothing,
+
+2
+00:00:05.246 --> 00:00:07.053
+an audit log with no line.
+
+3
+00:00:07.053 --> 00:00:09.346
+None of those is a contained pod.
+
+4
+00:00:10.550 --> 00:00:13.928
+kube-noob holds no key and
+never applies a policy.
+
+5
+00:00:13.928 --> 00:00:15.211
+It writes the text.
+
+6
+00:00:15.211 --> 00:00:17.306
+Your Falco or Tetragon watches.
+
+7
+00:00:17.306 --> 00:00:19.062
+You bring the export back.
+
+8
+00:00:20.250 --> 00:00:24.463
+posture tripwires writes Falco
+rules that warn and never block.
+
+9
+00:00:24.463 --> 00:00:28.276
+With enforce it writes a
+Tetragon policy that only posts.
+
+10
+00:00:28.276 --> 00:00:33.626
+It writes a policy that kills a process
+only when you also ask for enforce mode.
+
+11
+00:00:34.817 --> 00:00:38.589
+A contained verdict needs the
+assumptions a profile accepted,
+
+12
+00:00:38.589 --> 00:00:41.125
+and the export that would take them away.
+
+13
+00:00:41.125 --> 00:00:44.217
+A file that shows nothing
+is not the third answer.
+
+14
+00:00:44.217 --> 00:00:45.206
+It is no answer.
+
+15
+00:00:46.417 --> 00:00:48.682
+Point sensor events at the export.
+
+16
+00:00:48.682 --> 00:00:54.143
+kube-noob reads the sequence it finds, in
+order, seen inside the pod, and exits 1.
+
+17
+00:00:54.143 --> 00:00:57.873
+A file that shows nothing
+never gives that verdict back.
+
+18
+00:00:59.084 --> 00:01:00.581
+That is the whole rule.
+
+19
+00:01:00.581 --> 00:01:01.882
+An unfired tripwire,
+
+20
+00:01:01.882 --> 00:01:06.828
+a quiet log and a silent sensor never
+turn a pod into one that is contained.
+
+21
+00:01:08.017 --> 00:01:09.714
+Ask it of your own exports.
+
+22
+00:01:09.714 --> 00:01:11.473
+Get it at kube-noob dot com.

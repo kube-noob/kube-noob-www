@@ -1,0 +1,190 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:01.250
+RBAC.
+
+2
+00:00:01.250 --> 00:00:02.291
+A network policy.
+
+3
+00:00:02.291 --> 00:00:03.148
+An autoscaler.
+
+4
+00:00:03.148 --> 00:00:03.948
+A rollout.
+
+5
+00:00:03.948 --> 00:00:08.663
+Each of these lessons ships two bundles:
+one that holds, and one that breaks.
+
+6
+00:00:09.850 --> 00:00:10.889
+So walk each one.
+
+7
+00:00:10.889 --> 00:00:13.946
+kube-noob grades every
+hop, from the real command.
+
+8
+00:00:15.150 --> 00:00:16.984
+RBAC and ServiceAccounts.
+
+9
+00:00:16.984 --> 00:00:22.485
+6 hops hold: no token mounted by default,
+no wildcard, no escalation grant.
+
+10
+00:00:22.485 --> 00:00:28.134
+Only a running API server authorizes
+the request, so that hop is not checked,
+
+11
+00:00:28.134 --> 00:00:30.041
+and not counted as passed.
+
+12
+00:00:31.250 --> 00:00:33.924
+Now give the role every verb on secrets.
+
+13
+00:00:33.924 --> 00:00:37.334
+2 hops break, the wildcard
+and the escalation path,
+
+14
+00:00:37.334 --> 00:00:39.474
+each with the rule that says so.
+
+15
+00:00:39.474 --> 00:00:40.274
+Exit 1.
+
+16
+00:00:41.483 --> 00:00:43.558
+A packet meets a NetworkPolicy.
+
+17
+00:00:43.558 --> 00:00:44.362
+4 hops hold.
+
+18
+00:00:44.362 --> 00:00:47.508
+Whether the network plugin
+enforces the policy,
+
+19
+00:00:47.508 --> 00:00:51.524
+and what the node does with the
+packet, no manifest records.
+
+20
+00:00:51.524 --> 00:00:53.131
+Those 2 are not checked.
+
+21
+00:00:54.316 --> 00:00:59.090
+Now a policy that selects no pod
+here, and a rule open to every source.
+
+22
+00:00:59.090 --> 00:01:03.191
+2 hops break, the walk still
+reaches the end, and it exits 1.
+
+23
+00:01:04.383 --> 00:01:05.206
+Autoscaling.
+
+24
+00:01:05.206 --> 00:01:06.028
+4 hops hold.
+
+25
+00:01:06.028 --> 00:01:06.851
+The metrics,
+
+26
+00:01:06.851 --> 00:01:10.141
+the count the autoscaler
+computes and where each
+
+27
+00:01:10.141 --> 00:01:15.007
+new replica lands happen only in a
+running cluster: 3 hops not checked.
+
+28
+00:01:16.216 --> 00:01:21.902
+Drop the CPU request, set replicas beside
+the autoscaler, and leave a floor of one.
+
+29
+00:01:21.902 --> 00:01:24.163
+3 hops break, each with its rule.
+
+30
+00:01:24.163 --> 00:01:24.963
+Exit 1.
+
+31
+00:01:26.149 --> 00:01:27.699
+Roll out a new version.
+
+32
+00:01:27.699 --> 00:01:32.887
+A rollout is a reconcile loop: the
+controller watches, sees the new template,
+
+33
+00:01:32.887 --> 00:01:34.774
+and trades old pods for new.
+
+34
+00:01:34.774 --> 00:01:37.200
+5 hops are in the manifest and hold.
+
+35
+00:01:37.200 --> 00:01:41.445
+The 3 no rule reads are not
+checked, and not counted as passed.
+
+36
+00:01:42.649 --> 00:01:46.996
+Now pull a tag instead of a digest,
+probe liveness every second,
+
+37
+00:01:46.996 --> 00:01:49.101
+and set a grace period of zero.
+
+38
+00:01:49.101 --> 00:01:51.342
+3 hops break, each with its rule.
+
+39
+00:01:51.342 --> 00:01:52.142
+Exit 1.
+
+40
+00:01:53.349 --> 00:01:54.931
+4 mechanisms, one rule.
+
+41
+00:01:54.931 --> 00:01:58.853
+A hop nothing read is never
+reported as a hop that works.
+
+42
+00:02:00.349 --> 00:02:03.273
+Pick a lesson and walk
+it on your own manifests.
+
+43
+00:02:03.273 --> 00:02:04.978
+Get it at kube-noob dot com.
